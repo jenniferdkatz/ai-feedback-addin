@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Feedback</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 13px;
+      background: #f5f5f5;
+      color: #1a1a1a;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .header {
+      background: #0f4c81;
+      color: white;
+      padding: 12px 14px 10px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header h1 {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .header p {
+      font-size: 11px;
+      opacity: 0.75;
+      margin-top: 2px;
+    }
+
+    .form-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #444;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    label .required {
+      color: #c0392b;
+      margin-left: 2px;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid #d0d0d0;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: 'Segoe UI', sans-serif;
+      background: white;
+      color: #1a1a1a;
+      transition: border-color 0.15s;
+      resize: vertical;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #0f4c81;
+      box-shadow: 0 0 0 2px rgba(15,76,129,0.12);
+    }
+
+    textarea {
+      min-height: 70px;
+    }
+
+    textarea.tall {
+      min-height: 90px;
+    }
+
+    .rating-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .rating-btn {
+      flex: 1;
+      padding: 6px 0;
+      border: 1px solid #d0d0d0;
+      border-radius: 4px;
+      background: white;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.12s;
+      text-align: center;
+    }
+
+    .rating-btn:hover {
+      border-color: #0f4c81;
+      background: #eef4fb;
+    }
+
+    .rating-btn.selected {
+      background: #0f4c81;
+      border-color: #0f4c81;
+      color: white;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 10px;
+      background: #0f4c81;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-top: 4px;
+    }
+
+    .submit-btn:hover {
+      background: #0a3a63;
+    }
+
+    .submit-btn:disabled {
+      background: #aaa;
+      cursor: not-allowed;
+    }
+
+    .success-panel {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .success-icon {
+      font-size: 40px;
+    }
+
+    .success-panel h2 {
+      font-size: 15px;
+      color: #0f4c81;
+    }
+
+    .success-panel p {
+      font-size: 12px;
+      color: #666;
+      line-height: 1.5;
+    }
+
+    .another-btn {
+      margin-top: 8px;
+      padding: 8px 20px;
+      background: transparent;
+      border: 1px solid #0f4c81;
+      color: #0f4c81;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .another-btn:hover {
+      background: #eef4fb;
+    }
+
+    .hint {
+      font-size: 10px;
+      color: #888;
+      margin-top: 1px;
+    }
+
+    .divider {
+      height: 1px;
+      background: #e0e0e0;
+      margin: 2px 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📋 AI Interaction Feedback</h1>
+  <p>Log a use case in ~30 seconds</p>
+</div>
+
+<div class="form-body" id="formPanel">
+
+  <div class="field">
+    <label>Your Name</label>
+    <input type="text" id="field_name" placeholder="Optional" />
+  </div>
+
+  <div class="field">
+    <label>App Used <span class="required">*</span></label>
+    <select id="field_app">
+      <option value="">— Select —</option>
+      <option value="Excel + Copilot">Excel + Copilot</option>
+      <option value="Excel + Claude">Excel + Claude</option>
+      <option value="PowerPoint + Copilot">PowerPoint + Copilot</option>
+      <option value="PowerPoint + Claude">PowerPoint + Claude</option>
+      <option value="Word + Copilot">Word + Copilot</option>
+      <option value="Word + Claude">Word + Claude</option>
+      <option value="Outlook + Copilot">Outlook + Copilot</option>
+      <option value="Outlook + Claude">Outlook + Claude</option>
+      <option value="Other">Other</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label>What were you trying to do? <span class="required">*</span></label>
+    <textarea id="field_task" placeholder="e.g. Summarize a dataset, draft an email, generate slides..." class="tall"></textarea>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="field">
+    <label>Your Prompt</label>
+    <textarea id="field_prompt" placeholder="Paste what you typed to the AI..."></textarea>
+    <span class="hint">Copy/paste from the chat window</span>
+  </div>
+
+  <div class="field">
+    <label>AI Response</label>
+    <textarea id="field_response" placeholder="Paste what the AI replied..."></textarea>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="field">
+    <label>How useful was it? <span class="required">*</span></label>
+    <div class="rating-row">
+      <button class="rating-btn" data-val="1" onclick="selectRating(this)">1<br><span style="font-size:9px">😕 Poor</span></button>
+      <button class="rating-btn" data-val="2" onclick="selectRating(this)">2</button>
+      <button class="rating-btn" data-val="3" onclick="selectRating(this)">3<br><span style="font-size:9px">😐 OK</span></button>
+      <button class="rating-btn" data-val="4" onclick="selectRating(this)">4</button>
+      <button class="rating-btn" data-val="5" onclick="selectRating(this)">5<br><span style="font-size:9px">🎉 Great</span></button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Notes / Observations</label>
+    <textarea id="field_notes" placeholder="Anything interesting, surprising, or worth flagging..."></textarea>
+  </div>
+
+  <button class="submit-btn" id="submitBtn" onclick="submitForm()">Submit Feedback →</button>
+
+</div>
+
+<!-- Success state -->
+<div class="success-panel" id="successPanel">
+  <div class="success-icon">✅</div>
+  <h2>Feedback submitted!</h2>
+  <p>Thanks for logging this use case.<br>Your response has been recorded.</p>
+  <button class="another-btn" onclick="resetForm()">Submit another</button>
+</div>
+
+<script>
+  let selectedRating = null;
+
+  function selectRating(btn) {
+    document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedRating = btn.getAttribute('data-val');
+  }
+
+  function resetForm() {
+    document.getElementById('field_name').value = '';
+    document.getElementById('field_app').value = '';
+    document.getElementById('field_task').value = '';
+    document.getElementById('field_prompt').value = '';
+    document.getElementById('field_response').value = '';
+    document.getElementById('field_notes').value = '';
+    document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));
+    selectedRating = null;
+
+    document.getElementById('formPanel').style.display = 'flex';
+    document.getElementById('successPanel').style.display = 'none';
+  }
+
+  function submitForm() {
+    const app = document.getElementById('field_app').value;
+    const task = document.getElementById('field_task').value.trim();
+
+    if (!app) { alert('Please select the app used.'); return; }
+    if (!task) { alert('Please describe what you were trying to do.'); return; }
+    if (!selectedRating) { alert('Please rate how useful it was.'); return; }
+
+    // Build the pre-filled form URL and open it
+    // Using Microsoft Forms URL with pre-fill parameters
+    const baseUrl = "https://forms.office.com/Pages/ResponsePage.aspx?id=PSgzZuI-cUGqW4uHtKH3fSd_qjrNAJxIipnnHGg_kMFUQzdSQThVTzJNMkFZMDBEV1JTVU1LWEZVVi4u";
+
+    const name    = document.getElementById('field_name').value.trim();
+    const prompt  = document.getElementById('field_prompt').value.trim();
+    const response= document.getElementById('field_response').value.trim();
+    const notes   = document.getElementById('field_notes').value.trim();
+
+    // Copy a summary to clipboard so user can paste into the form
+    const summary = [
+      name      ? `Name: ${name}` : '',
+      `App: ${app}`,
+      `Task: ${task}`,
+      prompt    ? `Prompt: ${prompt}` : '',
+      response  ? `Response: ${response}` : '',
+      `Rating: ${selectedRating}/5`,
+      notes     ? `Notes: ${notes}` : '',
+    ].filter(Boolean).join('\n\n');
+
+    // Copy to clipboard
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(summary).catch(() => {});
+    }
+
+    // Open the form in a new tab
+    window.open(baseUrl, '_blank');
+
+    // Show success
+    document.getElementById('formPanel').style.display = 'none';
+    document.getElementById('successPanel').style.display = 'flex';
+  }
+</script>
+
+</body>
+</html>
